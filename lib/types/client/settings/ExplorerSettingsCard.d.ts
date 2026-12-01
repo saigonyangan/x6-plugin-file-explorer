@@ -6,7 +6,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis';
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client';
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
 import type { FileExplorerSettings } from '../../shared/settings-contract.ts';
-export interface ExplorerSettingsCardProps extends PropsRuntime<'plugins.item'>, PropsLocale<'file-explorer'> {
+export interface ExplorerSettingsCardProps extends PropsRuntime<'plugins.bundle.config'>, PropsLocale<'file-explorer'> {
     readonly ctx: ClientContext;
     readonly scope: ConfigForm<FileExplorerSettings>;
 }

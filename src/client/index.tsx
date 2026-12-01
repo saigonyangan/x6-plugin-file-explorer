@@ -150,12 +150,9 @@ export async function apply(ctx: ClientContext): Promise<void> {
       />
     )))
 
-    const t = remoteCtx.locale.bind(NS)
-    remoteCtx.effect(() => remoteCtx.configForms.whileServed([FILE_EXPLORER_SETTINGS_NS], () => remoteCtx.slots.inject('plugins.item', () => remoteCtx.slots.register({
-      name: 'plugins.item',
-      id: 'file-explorer',
-      order: 45,
-      label: () => t('settingsTitle'),
+    remoteCtx.effect(() => remoteCtx.configForms.whileServed([FILE_EXPLORER_SETTINGS_NS], () => remoteCtx.slots.inject('plugins.bundle.config', () => remoteCtx.slots.register({
+      name: 'plugins.bundle.config',
+      key: PACKAGE,
       locale: NS,
       registrant: PACKAGE,
     }, (props) => (
@@ -164,7 +161,7 @@ export async function apply(ctx: ClientContext): Promise<void> {
         scope={settings as ConfigForm<FileExplorerSettings>}
         {...props}
       />
-    )))), 'x6-file-explorer: plugins.item')
+    )))), 'x6-file-explorer: plugins.bundle.config')
   })
 }
 

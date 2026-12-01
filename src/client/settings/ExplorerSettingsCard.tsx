@@ -11,7 +11,7 @@ import type { FileExplorerSettings } from '../../shared/settings-contract.ts'
 import { explorerT } from '../locales.ts'
 import css from './settings-card.module.css'
 
-export interface ExplorerSettingsCardProps extends PropsRuntime<'plugins.item'>, PropsLocale<'file-explorer'> {
+export interface ExplorerSettingsCardProps extends PropsRuntime<'plugins.bundle.config'>, PropsLocale<'file-explorer'> {
   readonly ctx: ClientContext
   readonly scope: ConfigForm<FileExplorerSettings>
 }
@@ -19,7 +19,10 @@ export interface ExplorerSettingsCardProps extends PropsRuntime<'plugins.item'>,
 /** Summary one-liner or settings form body for the Plugins page. */
 export function ExplorerSettingsCard(props: ExplorerSettingsCardProps): ReactElement | null {
   const { ctx, scope, view, t: slotT } = props
-  const snap = useSyncExternalStore(scope.subscribe, () => scope.getSnapshot())
+  const snap = useSyncExternalStore(
+    (listener) => scope.subscribe(listener),
+    () => scope.getSnapshot(),
+  )
   const locale = useSyncExternalStore(
     (listener) => ctx.locale.subscribe(listener),
     () => ctx.locale.getSnapshot().active,
@@ -27,16 +30,9 @@ export function ExplorerSettingsCard(props: ExplorerSettingsCardProps): ReactEle
   const t = explorerT(locale)
   const [draftRoot, setDraftRoot] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-
-  if (view === 'summary') return slotT('settingsDescription')
-
   const available = snap.status === 'ready'
   const writable = snap.writable
   const value = snap.value
-  if (!available || value === undefined) return null
-
-  const rootValue = draftRoot ?? value.root
-  const openLinks = value.openLinksInEditor
 
   const commitRoot = useCallback(async (): Promise<void> => {
     if (!writable || saving || draftRoot === null) return
@@ -58,6 +54,12 @@ export function ExplorerSettingsCard(props: ExplorerSettingsCardProps): ReactEle
       setSaving(false)
     }
   }, [saving, scope, writable])
+
+  if (view === 'summary') return slotT('settingsDescription')
+  if (!available || value === undefined) return null
+
+  const rootValue = draftRoot ?? value.root
+  const openLinks = value.openLinksInEditor
 
   return (
     <div className={css.body}>
